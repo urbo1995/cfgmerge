@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+PYTHON=${PYTHON:-python3}
+
+usage() {
+  cat <<'EOF'
+usage: cfgmerge [options] FILE [FILE ...]
+
+Merge layered JSON configs left to right; later files win.
+  -t, --toml FILE   load TOML defaults before the JSON layers (repeatable)
+  -o, --out FILE    write the merged document to FILE instead of stdout
+  -c, --compact     emit compact JSON
+  -q, --quiet       skip the leaf summary on stderr
+  -h, --help        show this message
+EOF
+}
+
+if [ "$#" -eq 0 ]; then
+  usage >&2
+  exit 2
+fi
+
+case ${1} in
+  -h | --help)
+    usage
+    exit 0
+    ;;
+esac
+
+if ! command -v "$PYTHON" >/dev/null 2>&1; then
+  printf 'cfgmerge: %s not found\n' "$PYTHON" >&2
+  exit 2
+fi
+
+if [ ! -f "$ROOT/lib/merge.py" ]; then
+  printf 'cfgmerge: missing %s\n' "$ROOT/lib/merge.py" >&2
+  exit 2
+fi
+
+exec "$PYTHON" "$ROOT/lib/merge.py" "$@"
