@@ -1,0 +1,25 @@
+# Defaults layered before any JSON file passed to bin/cfgmerge.
+
+[resolver]
+timeout_ms = 800
+retries = 3
+edns = true
+
+[zone]
+origin = "internal."
+default_ttl = 300
+
+[logging]
+level = "info"
+
+[[records]]
+name = "api"
+type = "A"
+ttl = 300
+value = "10.0.0.11"
+
+[[records]]
+name = "api"
+type = "AAAA"
+ttl = 300
+value = "fd00::11"
